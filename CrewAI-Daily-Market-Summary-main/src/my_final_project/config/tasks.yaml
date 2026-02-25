@@ -1,0 +1,87 @@
+search_financial_news:
+  description: |
+    Search for US financial news from the last hour using Tavily API.
+    Focus on breaking news, market movements, earnings, and trading activity.
+    Prioritize news that could impact trading decisions today.
+  expected_output: |
+    A collection of recent US financial news articles from the last hour including:
+    - Article titles and summaries
+    - Publication timestamps
+    - Source URLs
+    - Key financial data points mentioned
+  agent: search_agent
+
+create_trading_summary:
+  description: |
+    Create a concise summary under 500 words highlighting the most important 
+    financial news and trading activity for today. Focus on actionable insights
+    for traders and key market movements.
+  expected_output: |
+    A well-structured summary under 500 words with:
+    - Key market movements and trading opportunities
+    - Important financial events and their implications
+    - Clear, actionable insights for traders
+  agent: summary_agent
+  dependencies: [search_financial_news]
+  input:
+    news_data: search_financial_news.news_items
+
+add_visual_elements:
+  description: |
+    Find exactly 2 relevant financial charts or images from the search results
+    and integrate them logically into the summary at appropriate positions.
+    Ensure visuals support and enhance the narrative.
+  expected_output: |
+    The summary enhanced with 2 strategically placed financial charts/images
+    that support the key points and make the content more engaging.
+  agent: formatting_agent
+  dependencies: [create_trading_summary]
+  input:
+    summary: create_trading_summary.summary
+    news_data: search_financial_news.news_items
+
+translate_to_languages:
+  description: |
+    Translate the formatted summary into Arabic, Hindi, and Hebrew while 
+    preserving all formatting, visual elements, and financial terminology accuracy.
+  expected_output: |
+    Three complete translations (Arabic, Hindi, Hebrew) maintaining:
+    - Original formatting and structure
+    - Accurate financial terminology
+    - Proper placement of visual elements
+  agent: translation_agent
+  dependencies: [add_visual_elements]
+  input:
+    formatted_summary: add_visual_elements.enhanced_summary
+
+generate_pdf_report:
+  description: |
+    Generate a professional PDF report with the translated summaries and embedded charts.
+    Include all language versions with proper formatting and visual elements.
+  expected_output: |
+    A professionally formatted PDF file containing:
+    - All translated summaries
+    - Embedded financial charts
+    - Proper multi-language formatting
+  agent: pdf_generator_agent
+  dependencies: [translate_to_languages]
+  input:
+    content:
+      translations: translate_to_languages.translations
+      summary: add_visual_elements.enhanced_summary
+
+distribute_via_telegram:
+  description: |
+    Send the translated summaries and PDF report to the Telegram channel efficiently.
+    Ensure proper formatting is maintained and delivery is confirmed.
+  expected_output: |
+    Confirmation of successful delivery to Telegram channel with:
+    - Message IDs for each language
+    - PDF delivery confirmation
+    - Delivery timestamps
+    - Any delivery issues or errors
+  agent: telegram_agent
+  dependencies: [generate_pdf_report]
+  input:
+    translations: translate_to_languages.translations
+    pdf_path: generate_pdf_report.pdf_report
